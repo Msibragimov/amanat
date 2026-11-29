@@ -1,0 +1,132 @@
+import type { Deal } from '../types/deal';
+
+export const INITIAL_DEALS: Deal[] = [
+  {
+    id: 'AMN-1042',
+    title: 'Steam аккаунт CS2 Prime + инвентарь',
+    category: 'ACCOUNT',
+    price: 25000,
+    currency: 'KZT',
+    description:
+      'Передача родной почты (Firstmail), смена номера телефона и отключение Steam Guard при проверке покупателем.',
+    status: 'IN_ESCROW',
+    createdAt: '2026-11-29T10:15:00Z',
+    sellerPhone: '+7 701 555 12 34',
+    buyerPhone: '+7 777 890 43 21',
+    messages: [
+      {
+        id: 'm1',
+        senderRole: 'SYSTEM',
+        senderName: 'Amanat Escrow',
+        text: 'Сделка #AMN-1042 создана. Ожидание оплаты от покупателя.',
+        timestamp: '10:15',
+      },
+      {
+        id: 'm2',
+        senderRole: 'SYSTEM',
+        senderName: 'Amanat Escrow',
+        text: 'Покупатель внёс 25 000 ₸. Средства заморожены на эскроу-счёте. Продавец может передавать товар.',
+        timestamp: '10:22',
+      },
+      {
+        id: 'm3',
+        senderRole: 'SELLER',
+        senderName: 'Продавец',
+        text: 'Привет! Оплату вижу, сейчас скину логин и пароль от родной почты.',
+        timestamp: '10:24',
+      },
+    ],
+  },
+  {
+    id: 'AMN-1043',
+    title: 'Логотип и брендбук для Instagram-магазина',
+    category: 'DESIGN',
+    price: 600000,
+    currency: 'UZS',
+    description:
+      '3 варианта логотипа в векторе (SVG/AI), палитра, шрифтовая пара и шаблоны для сторис в Figma.',
+    status: 'DISPUTED',
+    createdAt: '2026-11-28T16:40:00Z',
+    sellerPhone: '+998 90 123 45 67',
+    buyerPhone: '+998 93 765 43 21',
+    messages: [
+      {
+        id: 'm4',
+        senderRole: 'SYSTEM',
+        senderName: 'Amanat Escrow',
+        text: 'Средства 600 000 сум заморожены в эскроу.',
+        timestamp: '16:45',
+      },
+      {
+        id: 'm5',
+        senderRole: 'SELLER',
+        senderName: 'Продавец',
+        text: 'Отправил архив с исходниками и ссылку на Figma.',
+        timestamp: '19:10',
+        attachmentName: 'brandbook_v1.zip',
+      },
+      {
+        id: 'm6',
+        senderRole: 'BUYER',
+        senderName: 'Покупатель',
+        text: 'В архиве только PNG без векторных исходников SVG/AI, как договаривались в описании.',
+        timestamp: '19:35',
+      },
+      {
+        id: 'm7',
+        senderRole: 'SYSTEM',
+        senderName: 'Amanat Escrow',
+        text: 'Покупатель открыл спор. Выплата заморожена до решения независимого арбитра.',
+        timestamp: '19:40',
+      },
+    ],
+    dispute: {
+      reason: 'Неполная комплектация: отсутствуют векторные исходники (SVG/AI)',
+      openedBy: 'BUYER',
+      openedAt: '2026-11-28 19:40',
+      evidenceSummary: 'Прикреплён архив brandbook_v1.zip; покупатель приложил скриншот содержимого папки.',
+    },
+  },
+  {
+    id: 'AMN-1044',
+    title: 'Лицензионный ключ JetBrains All Products (1 год)',
+    category: 'KEY',
+    price: 45,
+    currency: 'USD',
+    description:
+      'Официальный ключ активации на личный аккаунт JetBrains. Моментальная проверка после оплаты.',
+    status: 'PENDING_PAYMENT',
+    createdAt: '2026-11-29T12:00:00Z',
+    sellerPhone: '+996 555 22 33 44',
+    messages: [
+      {
+        id: 'm8',
+        senderRole: 'SYSTEM',
+        senderName: 'Amanat Escrow',
+        text: 'Сделка создана. Отправьте ссылку покупателю для внесения средств в эскроу.',
+        timestamp: '12:00',
+      },
+    ],
+  },
+  {
+    id: 'AMN-1041',
+    title: 'Парсер каталога товаров на Python (Scrapy)',
+    category: 'SOFTWARE',
+    price: 45000,
+    currency: 'KZT',
+    description: 'Скрипт сбора карточек с экспортом в CSV и инструкцией запуска в Docker.',
+    status: 'COMPLETED',
+    createdAt: '2026-11-27T09:00:00Z',
+    sellerPhone: '+7 707 111 22 33',
+    buyerPhone: '+7 702 444 55 66',
+    messages: [
+      {
+        id: 'm9',
+        senderRole: 'SYSTEM',
+        senderName: 'Amanat Escrow',
+        text: 'Покупатель подтвердил получение. 42 750 ₸ переведены продавцу (комиссия сервиса 5%: 2 250 ₸).',
+        timestamp: '15:12',
+      },
+    ],
+  },
+];

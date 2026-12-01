@@ -1,11 +1,13 @@
-import { Menu, PlusCircle, RotateCcw, ShieldCheck, X } from 'lucide-react';
+import { Menu, PlusCircle, RotateCcw, Scale, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useDeals } from '../context/useDeals';
 
 export function Navbar() {
-  const { resetDemoData } = useDeals();
+  const { disputes, resetDemoData } = useDeals();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const openDisputesCount = disputes.filter((d) => d.status === 'OPEN').length;
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
@@ -37,6 +39,15 @@ export function Navbar() {
             <PlusCircle className="h-4 w-4" />
             Создать сделку
           </NavLink>
+          <NavLink to="/admin/disputes" className={navLinkClass}>
+            <Scale className="h-4 w-4" />
+            Панель арбитра
+            {openDisputesCount > 0 && (
+              <span className="ml-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                {openDisputesCount}
+              </span>
+            )}
+          </NavLink>
           <button
             type="button"
             onClick={resetDemoData}
@@ -67,6 +78,19 @@ export function Navbar() {
             <NavLink to="/create" className={navLinkClass} onClick={() => setMobileOpen(false)}>
               <PlusCircle className="h-4 w-4" />
               Создать сделку
+            </NavLink>
+            <NavLink
+              to="/admin/disputes"
+              className={navLinkClass}
+              onClick={() => setMobileOpen(false)}
+            >
+              <Scale className="h-4 w-4" />
+              Панель арбитра
+              {openDisputesCount > 0 && (
+                <span className="ml-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                  {openDisputesCount}
+                </span>
+              )}
             </NavLink>
             <button
               type="button"

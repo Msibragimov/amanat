@@ -1,5 +1,14 @@
-import { AlertTriangle, Check, CheckCircle2, FileText, Lock, PackageCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  FileText,
+  Lock,
+  PackageCheck,
+  Undo2,
+} from 'lucide-react';
 import type { DealStatus } from '../types/deal';
+import type { DisputeStatus } from '../types/dispute';
 
 const STEPS: { key: DealStatus; label: string; desc: string; icon: typeof FileText }[] = [
   { key: 'DRAFT', label: '1. Создана', desc: 'Черновик / ожидание оплаты', icon: FileText },
@@ -17,9 +26,15 @@ const ORDER: Record<DealStatus, number> = {
   DISPUTED: 2,
 };
 
-export function StatusTimeline({ status }: { status: DealStatus }) {
+interface StatusTimelineProps {
+  status: DealStatus;
+  disputeStatus?: DisputeStatus;
+}
+
+export function StatusTimeline({ status, disputeStatus }: StatusTimelineProps) {
   const currentIdx = ORDER[status];
-  const isDisputed = status === 'DISPUTED';
+  const isRefunded = disputeStatus === 'RESOLVED_REFUND';
+  const isDisputed = status === 'DISPUTED' && !isRefunded;
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6">
@@ -31,6 +46,12 @@ export function StatusTimeline({ status }: { status: DealStatus }) {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
             <AlertTriangle className="h-3.5 w-3.5" />
             Открыт спор — средства заморожены
+          </span>
+        )}
+        {isRefunded && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800">
+            <Undo2 className="h-3.5 w-3.5" />
+            Закрыта арбитром — возврат покупателю (100%)
           </span>
         )}
       </div>
@@ -55,9 +76,11 @@ export function StatusTimeline({ status }: { status: DealStatus }) {
                 isCompleted
                   ? 'border-emerald-200 bg-emerald-50/60'
                   : isCurrent
-                    ? isDisputed
-                      ? 'border-rose-300 bg-rose-50/70'
-                      : 'border-blue-300 bg-blue-50/70'
+                    ? isRefunded
+                      ? 'border-orange-300 bg-orange-50/70'
+                      : isDisputed
+                        ? 'border-rose-300 bg-rose-50/70'
+                        : 'border-blue-300 bg-blue-50/70'
                     : 'border-slate-200 bg-slate-50/50 opacity-65'
               }`}
             >
@@ -66,9 +89,11 @@ export function StatusTimeline({ status }: { status: DealStatus }) {
                   isCompleted
                     ? 'bg-emerald-600 text-white'
                     : isCurrent
-                      ? isDisputed
-                        ? 'bg-rose-600 text-white'
-                        : 'bg-blue-600 text-white'
+                      ? isRefunded
+                        ? 'bg-orange-600 text-white'
+                        : isDisputed
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-blue-600 text-white'
                       : 'bg-slate-200 text-slate-600'
                 }`}
               >

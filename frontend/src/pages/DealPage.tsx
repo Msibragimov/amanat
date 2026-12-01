@@ -8,10 +8,13 @@ import {
   CreditCard,
   Link2,
   PackageCheck,
+  Scale,
   Send,
+  Undo2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { DealChat } from '../components/DealChat';
 import { StatusBadge } from '../components/StatusBadge';
 import { StatusTimeline } from '../components/StatusTimeline';
 import { useDeals } from '../context/useDeals';
@@ -25,8 +28,17 @@ import {
 
 export function DealPage() {
   const { id } = useParams<{ id: string }>();
-  const { getDealById, transitionStatus } = useDeals();
+  const {
+    getDealById,
+    getMessagesByDealId,
+    getDisputeByDealId,
+    transitionStatus,
+    openDispute,
+  } = useDeals();
+
   const [copied, setCopied] = useState(false);
+  const [showDisputeForm, setShowDisputeForm] = useState(false);
+  const [disputeReason, setDisputeReason] = useState('');
 
   const deal = id ? getDealById(id) : undefined;
 
@@ -48,6 +60,11 @@ export function DealPage() {
     );
   }
 
+  const messages = getMessagesByDealId(deal.id);
+  const dispute = getDisputeByDealId(deal.id);
+  const isRefunded = dispute?.status === 'RESOLVED_REFUND';
+  const isClosed = deal.status === 'COMPLETED' || isRefunded;
+
   const fees = calculateDealFees(deal.amount, deal.commission_payer);
   const shareUrl = typeof window !== 'undefined' ? window.location.href : `/deal/${deal.id}`;
 
@@ -55,6 +72,13 @@ export function DealPage() {
     navigator.clipboard?.writeText(shareUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleOpenDispute = (e: FormEvent) => {
+    e.preventDefault();
+    openDispute(deal.id, disputeReason, 'BUYER');
+    setDisputeReason('');
+    setShowDisputeForm(false);
   };
 
   return (
@@ -71,37 +95,43 @@ export function DealPage() {
         <span className="font-mono text-xs text-slate-400">UUID: {deal.id}</span>
       </div>
 
-      <StatusTimeline status={deal.status} />
+      <StatusTimeline status={deal.status} disputeStatus={dispute?.status} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-7">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="space-y-5 lg:col-span-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <span className="font-mono text-xs font-semibold text-slate-400">
                 #{formatShortDealId(deal.id)}
               </span>
-              <StatusBadge status={deal.status} />
+              <div className="flex flex-wrap items-center gap-1.5">
+                {isRefunded ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-800">
+                    <Undo2 className="h-3 w-3" />
+                    Возврат покупателю
+                  </span>
+                ) : (
+                  <StatusBadge status={deal.status} />
+                )}
+              </div>
             </div>
 
-            <h1 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">{deal.title}</h1>
+            <h1 className="mt-2 text-xl font-bold text-slate-900">{deal.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-500">
               <span>{CATEGORY_LABELS[deal.category]}</span>
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
-                Создана: {new Date(deal.created_at).toLocaleString('ru-RU')}
+                {new Date(deal.created_at).toLocaleString('ru-RU')}
               </span>
             </div>
 
-            <div className="mt-4 border-t border-slate-100 pt-4">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Условия и описание передачи
-              </h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+            <div className="mt-4 border-t border-slate-100 pt-3">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
                 {deal.description || 'Дополнительное описание не указано.'}
               </p>
             </div>
 
-            <div className="mt-5 space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
+            <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
               <div className="flex justify-between">
                 <span className="text-slate-500">Сумма сделки</span>
                 <span className="font-bold text-slate-900">
@@ -110,8 +140,7 @@ export function DealPage() {
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-slate-500">
-                  Комиссия сервиса (5% • оплачивает:{' '}
-                  {COMMISSION_PAYER_LABELS[deal.commission_payer]})
+                  Комиссия 5% ({COMMISSION_PAYER_LABELS[deal.commission_payer]})
                 </span>
                 <span className="font-medium text-slate-700">
                   {formatMoney(fees.totalFee, deal.currency)}
@@ -131,18 +160,13 @@ export function DealPage() {
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="space-y-5 lg:col-span-5">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <Link2 className="h-4 w-4 text-emerald-600" />
               Безопасная ссылка на сделку
             </div>
-            <p className="mt-1 text-xs text-slate-500">
-              Отправьте эту ссылку второй стороне, чтобы перейти к оплате и проверке условий.
-            </p>
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-2.5 flex items-center gap-2">
               <input
                 type="text"
                 readOnly
@@ -153,17 +177,17 @@ export function DealPage() {
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
               >
                 {copied ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    Скопировано
+                    Ок
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Копировать
+                    Копия
                   </>
                 )}
               </button>
@@ -175,7 +199,7 @@ export function DealPage() {
               Симуляция этапов эскроу (Sandbox)
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Переключайте статусы сделки для проверки жизненного цикла до подключения платежей.
+              Смена статуса автоматически добавляет системное уведомление в чат сделки.
             </p>
 
             <div className="mt-4 flex flex-col gap-2.5">
@@ -223,32 +247,103 @@ export function DealPage() {
                     Подтвердить получение и выплатить
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => transitionStatus(deal.id, 'DISPUTED')}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100"
-                  >
-                    <AlertTriangle className="h-4 w-4" />
-                    Открыть спор
-                  </button>
+                  {!showDisputeForm ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowDisputeForm(true)}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                    >
+                      <AlertTriangle className="h-4 w-4" />
+                      Открыть спор (арбитраж)
+                    </button>
+                  ) : (
+                    <form
+                      onSubmit={handleOpenDispute}
+                      className="space-y-2.5 rounded-xl border border-rose-200 bg-rose-50/70 p-3.5"
+                    >
+                      <label
+                        htmlFor="dispute-reason"
+                        className="block text-xs font-semibold text-rose-900"
+                      >
+                        Причина обращения к арбитру
+                      </label>
+                      <textarea
+                        id="dispute-reason"
+                        rows={2}
+                        value={disputeReason}
+                        onChange={(e) => setDisputeReason(e.target.value)}
+                        placeholder="Например: логин не подходит или отсутствуют исходники..."
+                        className="w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs outline-none focus:border-rose-400"
+                        required
+                      />
+                      <div className="flex gap-2">
+                        <button
+                          type="submit"
+                          className="flex-1 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+                        >
+                          Заморозить и открыть спор
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowDisputeForm(false);
+                            setDisputeReason('');
+                          }}
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                        >
+                          Отмена
+                        </button>
+                      </div>
+                    </form>
+                  )}
                 </>
               )}
 
-              {deal.status === 'DISPUTED' && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
-                  По сделке открыт спор. Средства заморожены на эскроу-счёте до рассмотрения
-                  независимым арбитром.
+              {deal.status === 'DISPUTED' && !isRefunded && (
+                <div className="space-y-2.5">
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+                    Открыт спор: «{dispute?.reason || 'Ожидает рассмотрения арбитром'}». Средства
+                    заморожены.
+                  </div>
+                  <Link
+                    to="/admin/disputes"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+                  >
+                    <Scale className="h-4 w-4" />
+                    Перейти в панель арбитра
+                  </Link>
+                </div>
+              )}
+
+              {isRefunded && (
+                <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-xs text-orange-900">
+                  <p className="font-semibold">
+                    Вердикт арбитра: возврат 100% покупателю (
+                    {formatMoney(fees.buyerTotal, deal.currency)})
+                  </p>
+                  {dispute?.resolution_comment && (
+                    <p className="mt-1 text-orange-800">{dispute.resolution_comment}</p>
+                  )}
                 </div>
               )}
 
               {deal.status === 'COMPLETED' && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
-                  Сделка подтверждена и завершена. Выплата {formatMoney(fees.sellerPayout, deal.currency)}{' '}
-                  направлена продавцу.
+                  Сделка подтверждена и завершена. Выплата{' '}
+                  {formatMoney(fees.sellerPayout, deal.currency)} направлена продавцу.
+                  {dispute?.resolution_comment && (
+                    <span className="mt-1 block font-normal text-emerald-700">
+                      Арбитр: {dispute.resolution_comment}
+                    </span>
+                  )}
                 </div>
               )}
             </div>
           </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <DealChat dealId={deal.id} messages={messages} disabled={isClosed} />
         </div>
       </div>
     </div>

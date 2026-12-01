@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { DealsProvider } from './context/DealsContext';
+import { ArbiterDisputesPage } from './pages/ArbiterDisputesPage';
 import { CreateDealPage } from './pages/CreateDealPage';
 import { DealPage } from './pages/DealPage';
 import { HomePage } from './pages/HomePage';
@@ -36,6 +37,7 @@ export function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/create" element={<CreateDealPage />} />
               <Route path="/deal/:id" element={<DealPage />} />
+              <Route path="/admin/disputes" element={<ArbiterDisputesPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </main>

@@ -165,3 +165,26 @@ async def test_list_deals_pagination(client: AsyncClient, cleanup_test_records):
     body = list_resp.json()
     assert body["total"] >= 1
     assert any(item["id"] == deal_id for item in body["items"])
+
+
+@pytest.mark.asyncio
+async def test_create_deal_with_uzs_currency(
+    client: AsyncClient,
+    cleanup_test_records,
+):
+    created_deal_ids, _ = cleanup_test_records
+    resp = await client.post(
+        "/api/v1/deals",
+        json={
+            "title": "Instagram Brandbook Design",
+            "amount": "600000.00",
+            "currency": "UZS",
+            "category": "FREELANCE",
+            "commission_payer": "SPLIT",
+        },
+    )
+    assert resp.status_code == 201
+    data = resp.json()
+    created_deal_ids.append(uuid.UUID(data["id"]))
+    assert data["currency"] == "UZS"
+    assert data["commission_payer"] == "SPLIT"

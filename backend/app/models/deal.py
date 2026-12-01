@@ -34,6 +34,7 @@ class DealStatus(str, enum.Enum):
 
 class DealCurrency(str, enum.Enum):
     KZT = "KZT"
+    UZS = "UZS"
     USD = "USD"
     RUB = "RUB"
 

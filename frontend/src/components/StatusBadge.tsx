@@ -7,9 +7,6 @@ const STATUS_STYLES: Record<DealStatus, string> = {
   DELIVERED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   DISPUTED: 'bg-rose-50 text-rose-700 border-rose-200',
-  REFUNDED: 'bg-orange-50 text-orange-700 border-orange-200',
-  SPLIT: 'bg-purple-50 text-purple-700 border-purple-200',
-  CANCELLED: 'bg-slate-100 text-slate-500 border-slate-200',
 };
 
 export function StatusBadge({ status }: { status: DealStatus }) {

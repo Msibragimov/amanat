@@ -1,0 +1,63 @@
+import type { Deal } from '../types/deal';
+
+export const INITIAL_DEALS: Deal[] = [
+  {
+    id: 'a4c1d9e0-3f12-4b88-9c01-104200000001',
+    title: 'Steam аккаунт CS2 Prime + инвентарь',
+    description:
+      'Передача родной почты (Firstmail), смена номера телефона и отключение Steam Guard при проверке покупателем.',
+    amount: 25000,
+    currency: 'KZT',
+    category: 'ACCOUNT',
+    commission_payer: 'BUYER',
+    status: 'IN_ESCROW',
+    buyer_id: null,
+    seller_id: null,
+    created_at: '2026-11-29T10:15:00Z',
+    updated_at: '2026-11-29T10:22:00Z',
+  },
+  {
+    id: 'b7e2f4a1-6d34-4a91-8b02-104300000002',
+    title: 'Логотип и брендбук для Instagram-магазина',
+    description:
+      '3 варианта логотипа в векторе (SVG/AI), палитра, шрифтовая пара и шаблоны для сторис в Figma.',
+    amount: 600000,
+    currency: 'UZS',
+    category: 'FREELANCE',
+    commission_payer: 'SPLIT',
+    status: 'DELIVERED',
+    buyer_id: null,
+    seller_id: null,
+    created_at: '2026-11-28T16:40:00Z',
+    updated_at: '2026-11-28T19:10:00Z',
+  },
+  {
+    id: 'c9a3b5d2-8e56-4c12-9d03-104400000003',
+    title: 'Лицензионный ключ JetBrains All Products (1 год)',
+    description:
+      'Официальный ключ активации на личный аккаунт JetBrains. Моментальная проверка после оплаты.',
+    amount: 45,
+    currency: 'USD',
+    category: 'KEY',
+    commission_payer: 'SELLER',
+    status: 'PENDING_PAYMENT',
+    buyer_id: null,
+    seller_id: null,
+    created_at: '2026-11-29T12:00:00Z',
+    updated_at: '2026-11-29T12:00:00Z',
+  },
+  {
+    id: 'd1f4c6e3-2a78-4d23-8e04-104500000004',
+    title: 'Парсер каталога товаров на Python (Scrapy)',
+    description: 'Скрипт сбора карточек с экспортом в CSV и инструкцией запуска в Docker.',
+    amount: 9500,
+    currency: 'RUB',
+    category: 'OTHER',
+    commission_payer: 'SELLER',
+    status: 'COMPLETED',
+    buyer_id: null,
+    seller_id: null,
+    created_at: '2026-11-27T09:00:00Z',
+    updated_at: '2026-11-27T15:12:00Z',
+  },
+];

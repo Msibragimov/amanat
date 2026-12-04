@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+asyncpg://escrow_user:escrow_password@localhost:5432/escrow_db"
     )
+    redis_url: str = "redis://localhost:6379/0"
+    jwt_secret_key: str = "dev-secret-change-in-production-safetrade-2026"
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 7
+    otp_ttl_seconds: int = 120
     cors_origins: list[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",

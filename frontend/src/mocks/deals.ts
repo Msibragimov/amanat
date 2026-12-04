@@ -25,11 +25,11 @@ export const INITIAL_DEALS: Deal[] = [
     currency: 'UZS',
     category: 'FREELANCE',
     commission_payer: 'SPLIT',
-    status: 'DELIVERED',
+    status: 'DISPUTED',
     buyer_id: null,
     seller_id: null,
     created_at: '2026-11-28T16:40:00Z',
-    updated_at: '2026-11-28T19:10:00Z',
+    updated_at: '2026-11-28T19:40:00Z',
   },
   {
     id: 'c9a3b5d2-8e56-4c12-9d03-104400000003',

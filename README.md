@@ -1,82 +1,105 @@
-# P2P Escrow Service — Amanat / SafeTrade (Central Asia)
+![Amanat Escrow](docs/banner-amanat.png)
 
-Сервис безопасных P2P-сделок (гарант) для цифровых товаров и услуг в Центральной Азии. Проект для защиты дипломной работы и предмета *Project Management*.
+**🇬🇧 English** · [🇷🇺 Русский](README.ru.md)
 
-## 📌 Оглавление
-1. [О проекте](#о-проекте)
-2. [Архитектура и Стек технологий](#архитектура-и-стек-технологий)
-3. [Распределение ролей в команде](#распределение-ролей-в-команде)
-4. [Быстрый старт (Разработка)](#быстрый-старт-разработка)
-5. [Agile и План спринтов](#agile-и-план-спринтов)
+# Amanat / SafeTrade — P2P Escrow Platform (Central Asia)
 
----
+**A P2P escrow service protecting digital-goods and freelance deals across Central Asia**, built with a double-entry hold ledger, dynamic anti-recovery warranty holds, WebSocket deal chat, and an independent arbiter workflow.
 
-## 💡 О проекте
-Платформа решает проблему мошенничества в соцсетях (Instagram, Telegram) при покупке цифровых товаров (игровые аккаунты, ключи, фриланс, файлы, графика). 
-Сервис выступает доверенным третьим лицом (эскроу):
-- Покупатель переводит средства -> Деньги замораживаются на эскроу-счете (холдирование).
-- Продавец передает цифровой товар в защищенном чате сделки.
-- Покупатель проверяет товар и нажимает «Подтвердить получение» -> Средства переводятся продавцу (за вычетом комиссии 3–5%).
-- При спорных ситуациях подключается независимый арбитр (Arbiter).
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React_18-TypeScript-3178C6?logo=react&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)
+![Agile](https://img.shields.io/badge/Process-Agile_%2F_Scrum-D9A441)
+
+> Capstone diploma & *Project Management* team project (5-person cross-functional Scrum team).
 
 ---
 
-## 🛠 Архитектура и Стек технологий
+## Problem & Product Value
 
-* **Backend:** Python 3.11+, FastAPI (REST API + WebSockets), SQLAlchemy 2.0, Pydantic v2, Alembic
-* **База данных и кэш:** PostgreSQL 16 + Redis (сессии, rate limiting, pub/sub для чата)
-* **Frontend:** React 18 / Vite + TypeScript + Tailwind CSS + Lucide Icons
-* **Уведомления:** Telegram Bot (aiogram 3.x)
-* **Инфраструктура:** Docker & Docker Compose (Zero Budget, локальный запуск)
+A huge share of digital-goods trading in Central Asia (`KZT`, `UZS`, `USD`, `RUB` — game accounts, software keys, subscriptions, freelance deliverables) happens over Instagram and Telegram DMs, creating two chronic risks:
+1. **Upfront payment fraud**: seller disappears right after a card transfer.
+2. **Delayed account-recovery scam**: seller hands over an account, waits for deal confirmation, and reclaims it 2–3 days later via support tickets.
+
+**Amanat** acts as a neutral escrow agent that holds funds, logs every step inside a real-time deal room, enforces **Trust Tiers (1–3) + dynamic payout holds**, and routes disputes to an arbiter console.
 
 ---
 
-## 👥 Распределение ролей в команде (5 человек)
+## Highlights
 
-| Роль | Участник | Зона ответственности |
+- **Double-Entry Escrow Ledger & Warranty Holds**: Funds are frozen on payment (`3–5%` fee model) and governed by Trust Tier warranty hold windows (`docs/feature-payout-hold-and-warranty.md`) so buyers cannot prematurely release locked holds against delayed scams.
+- **Real-Time Deal Room (WebSockets + Evidence Uploads)**: Authenticated buyer–seller chat with file/screenshot evidence attachment and automated Telegram notifications.
+- **Dispute & Arbiter Dashboard**: Structured evidence timeline and dedicated arbiter UI for impartial resolution (release or refund).
+- **Full PM & Agile Artifacts (`docs/`)**: Formal [Project Charter](docs/project-charter.md), risk register, sprint plans, `CONTRIBUTING.md` PR rules, and GitHub Projects Kanban workflow.
+
+---
+
+## Architecture & Deal Lifecycle
+
+```mermaid
+flowchart LR
+  BUY["Buyer"] -- "1. Fund deal (Sandbox)" --> API["FastAPI REST + WebSockets"]
+  API --> LED["PostgreSQL Double-Entry Ledger (Hold)"]
+  SEL["Seller"] -- "2. Deliver asset in Deal Chat" --> API
+  API <--> REDIS["Redis (Sessions / PubSub / Rate Limit)"]
+  API --> TG["Telegram Bot (aiogram 3)"]
+  BUY -- "3a. Confirm" --> REL["Warranty Hold -> Payout"]
+  BUY -- "3b. Dispute" --> ARB["Arbiter Console (Evidence Review)"]
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Backend** | Python 3.11+, FastAPI (REST + WebSockets), SQLAlchemy 2.0, Pydantic v2, Alembic |
+| **Data & Cache** | PostgreSQL 16, Redis |
+| **Frontend** | React 18, Vite, TypeScript, Tailwind CSS, Lucide Icons |
+| **Notifications & Ops** | Telegram Bot (`aiogram`), Docker & Docker Compose |
+
+---
+
+## My Role (5-Person Agile Team)
+
+| Role | Member | Responsibilities |
 | :--- | :--- | :--- |
-| **Project Manager & Product Owner** | Участник 1 | Agile/Scrum координация, устав проекта, управление рисками, Jira/GitHub Projects, презентация (Pitch Deck) перед комиссией |
-| **Backend Lead** | Участник 2 | Ядро FastAPI, архитектура БД, эскроу-леджер (двойная запись, холдирование), Sandbox платежного шлюза, транзакционная безопасность |
-| **Backend Developer** | Участник 3 | Авторизация по номеру телефона (SMS/OTP), WebSockets чат сделки, загрузка файлов/скриншотов (доказательства спора), Telegram-бот |
-| **Frontend Lead** | Участник 4 | Архитектура React SPA, визард создания сделки, страница сделки с трекером статусов, форма оплаты |
-| **Frontend Developer** | Участник 5 | Чат сделки в реальном времени, кабинет пользователя (баланс, история), дашборд арбитра для разбора споров |
+| **Project Manager & Product Owner** | **Muhammadsaid Ibragimov** | Agile/Scrum coordination, [Project Charter](docs/project-charter.md), risk management, payout-hold specification, GitHub Projects backlog, pitch deck & code contributions |
+| **Backend Lead** | Team member | FastAPI core, DB schema, double-entry escrow ledger, payment sandbox, transactional safety |
+| **Backend Developer** | Team member | SMS/OTP authentication, WebSocket deal chat, dispute evidence uploads, Telegram bot |
+| **Frontend Lead** | Team member | React SPA architecture, deal-creation wizard, status tracker, payment flow |
+| **Frontend Developer** | Team member | Real-time deal chat UI, user wallet/history, arbiter dispute dashboard |
 
 ---
 
-## 🚀 Быстрый старт (Разработка)
+## Getting Started
 
-### 1. Запуск базы данных и окружения через Docker
+### 1. Start PostgreSQL & Redis via Docker
 ```bash
 docker compose up -d
 ```
-Это запустит PostgreSQL (порт `5432`) и Redis (порт `6379`).
 
-### 2. Запуск Backend (FastAPI)
+### 2. Run Backend (FastAPI)
 ```bash
 cd backend
 python -m venv venv
-# Windows:
-.\venv\Scripts\activate
-# Linux/macOS:
-source venv/bin/activate
-
+# Windows: .\venv\Scripts\activate
+# Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-Swagger UI документация будет доступна по адресу: [http://localhost:8000/docs](http://localhost:8000/docs)
+Swagger UI docs: `http://localhost:8000/docs`
 
-### 3. Запуск Frontend (React)
+### 3. Run Frontend (React)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Клиент откроется по адресу: [http://localhost:5173](http://localhost:5173)
+Web client: `http://localhost:5173`
 
 ---
 
-## 📊 Agile и Спринты
-- **Спринт 0 (Подготовка):** Анализ требований, ER-диаграмма БД, макеты Figma, развертывание окружения.
-- **Спринт 1 (Авторизация и Сделки):** Вход по SMS (OTP), создание сделки, генерация безопасной ссылки.
-- **Спринт 2 (Эскроу и Чат):** Холдирование средств, WebSockets чат с передачей файлов, Telegram-бот.
-- **Спринт 3 (Арбитраж и Финал):** Модуль споров, панель арбитра, сквозное тестирование, оформление дипломной документации и подготовка питча.
+Built with **Muhammadsaid Ibragimov (Onigiri)** · [msibragimov.github.io](https://msibragimov.github.io)
